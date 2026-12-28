@@ -11,7 +11,7 @@ https://hectorioregel.github.io/week-meal-planner-macros/
 - **Today:** current weekday, 1-meal shift vs 2-meal day, Apple/Berry smoothie, 20k+ step toggle, live macro bars, eaten checkoffs, swap/add snack, Copy Today for Fit.
 - **Week:** Mon–Sun planner, default week, Copy Week for Fit, JSON backup for sharing.
 - **Shop:** merged shopping list grouped by Costco, Trader Joe's, and Other/Pantry.
-- **Recipes:** 25 batch-prep recipes plus the Sunday 50-min blueprint and 5-min call-out backups.
+- **Recipes:** 26 batch-prep recipes plus the Sunday 50-min blueprint and 5-min call-out backups.
 
 Daily targets: 1,950 kcal / 160 g protein / 197 g carbs / 58 g fat. 20k+ step days: 2,200 kcal / 260 g carbs.
 
