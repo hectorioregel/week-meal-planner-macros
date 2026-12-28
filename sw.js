@@ -1,4 +1,4 @@
-const CACHE = "macro-planner-v1";
+const CACHE = "macro-planner-v2";
 const ASSETS = [
   "./",
   "./index.html",
