@@ -1078,6 +1078,39 @@
       ],
       callout: "Use this cap when you want savory instead of sweet.",
     },
+    {
+      id: "boiled-egg-dijon-mayo",
+      name: "Homemade Boiled-Egg Dijon Mayo",
+      category: "snack",
+      slots: ["snack"],
+      minutes: 5,
+      equipment: ["stove", "blender"],
+      rating: null,
+      source: null,
+      summary: "Hard-boiled eggs blended with Dijon into a high-protein mayo. Whole batch is about 1 cup / 16 tbsp (~318 kcal, 27 g protein, 5 g carbs, 21.5 g fat). Default serving is 2 tbsp. 1 tbsp = ~20 kcal, 1.7 g P. Prep ~5 min, plus ~12 min if the eggs still need boiling.",
+      portions: {
+        snack: {
+          label: "2 tbsp serving",
+          serving: "2 tbsp",
+          macros: macros(40, 3.4, 0.6, 2.7),
+          ingredients: [
+            ing("Eggs", 0.5, "each", "Costco"),
+            ing("Dijon mustard", 0.38, "tbsp", "Trader Joe's"),
+            ing("Apple cider vinegar", 0.06, "tsp", "Other/Pantry"),
+            ing("Salt", 1, "pinch", "Other/Pantry"),
+            ing("Cold water", 4, "ml", "Other/Pantry"),
+          ],
+        },
+      },
+      batchPrep: [
+        "Whole batch (~1 cup / 16 tbsp): 4 large hard-boiled eggs, 45 g (about 3 tbsp) Dijon mustard, 1/2 tsp apple cider vinegar, pinch of salt, and 1–3 tbsp cold water to thin.",
+        "Boil eggs about 12 min if they are not already hard-boiled, then peel.",
+        "Blend eggs, Dijon, vinegar, and salt until smooth.",
+        "Add cold water 1 tbsp at a time until the mixture reaches mayo texture.",
+        "Refrigerate. Keeps 3–4 days. 1 tbsp = ~20 kcal, 1.7 g P.",
+      ],
+      callout: "Spoon 1 tbsp (~20 kcal, 1.7 g P) onto eggs, salad, or a bowl.",
+    },
   ];
 
   const BATCH_PREP = {

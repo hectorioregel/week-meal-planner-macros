@@ -13,8 +13,40 @@ function test(name, fn) {
   }
 }
 
-test("library has 24 recipes", () => {
-  assert.strictEqual(DATA.RECIPES.length, 24);
+test("library has 25 recipes", () => {
+  assert.strictEqual(DATA.RECIPES.length, 25);
+});
+
+test("boiled-egg Dijon mayo is a snack condiment with a 2 tbsp serving", () => {
+  const recipe = DATA.RECIPES.find((item) => item.id === "boiled-egg-dijon-mayo");
+  assert.ok(recipe, "recipe should exist");
+  assert.strictEqual(recipe.name, "Homemade Boiled-Egg Dijon Mayo");
+  assert.strictEqual(recipe.category, "snack");
+  assert.ok(recipe.slots.indexOf("snack") !== -1);
+  assert.ok(recipe.portions.snack, "snack portion should exist");
+  assert.strictEqual(recipe.portions.snack.serving, "2 tbsp");
+  assert.deepStrictEqual(recipe.portions.snack.macros, {
+    kcal: 40,
+    protein: 3.4,
+    carbs: 0.6,
+    fat: 2.7,
+  });
+  const names = recipe.portions.snack.ingredients.map((item) => item.name);
+  assert.ok(names.indexOf("Eggs") !== -1);
+  assert.ok(names.indexOf("Dijon mustard") !== -1);
+  assert.ok(names.indexOf("Apple cider vinegar") !== -1);
+  const egg = recipe.portions.snack.ingredients.find((item) => item.name === "Eggs");
+  const dijon = recipe.portions.snack.ingredients.find((item) => item.name === "Dijon mustard");
+  const vinegar = recipe.portions.snack.ingredients.find((item) => item.name === "Apple cider vinegar");
+  assert.strictEqual(egg.store, "Costco");
+  assert.strictEqual(dijon.store, "Trader Joe's");
+  assert.ok(dijon.unit === "tbsp" || dijon.unit === "tsp", "Dijon should use spoon units so it merges");
+  assert.strictEqual(vinegar.store, "Other/Pantry");
+  const notes = [recipe.summary, recipe.callout].concat(recipe.batchPrep || []).join(" ");
+  assert.match(notes, /1 tbsp/i);
+  assert.match(notes, /20 kcal/);
+  assert.match(notes, /1\.7 g P/);
+  assert.ok(L.recipesForSlot("snack").some((item) => item.id === "boiled-egg-dijon-mayo"));
 });
 
 test("daily targets match the spec", () => {
@@ -72,6 +104,17 @@ test("shopping list merges duplicate ingredients across the week", () => {
   assert.ok(groups.Costco.find((item) => item.name === "93/7 ground beef"));
   const dijon = groups["Trader Joe's"].filter((item) => item.name === "Dijon mustard");
   assert.strictEqual(dijon.length, 1, "Dijon mustard should merge across tsp and tbsp");
+
+  const weekWithMayo = L.clone(state.week);
+  weekWithMayo.mon.extras = ["boiled-egg-dijon-mayo"];
+  const mayoGroups = L.buildShoppingList(weekWithMayo);
+  const mayoDijon = mayoGroups["Trader Joe's"].filter((item) => item.name === "Dijon mustard");
+  assert.strictEqual(mayoDijon.length, 1, "mayo Dijon should merge with other Dijon mustard");
+  assert.ok(mayoGroups.Costco.find((item) => item.name === "Eggs"), "mayo eggs should land on the Costco list");
+  assert.ok(
+    mayoGroups["Other/Pantry"].find((item) => item.name === "Apple cider vinegar"),
+    "apple cider vinegar should land on the pantry list"
+  );
   const kachava = groups["Other/Pantry"].find((item) => item.name === "Ka'Chava");
   assert.ok(kachava);
   assert.strictEqual(kachava.qty, 434);
