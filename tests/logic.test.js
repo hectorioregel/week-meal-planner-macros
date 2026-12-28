@@ -110,11 +110,23 @@ test("shopping list merges duplicate ingredients across the week", () => {
   const mayoGroups = L.buildShoppingList(weekWithMayo);
   const mayoDijon = mayoGroups["Trader Joe's"].filter((item) => item.name === "Dijon mustard");
   assert.strictEqual(mayoDijon.length, 1, "mayo Dijon should merge with other Dijon mustard");
-  assert.ok(mayoGroups.Costco.find((item) => item.name === "Eggs"), "mayo eggs should land on the Costco list");
+  const eggsBefore = groups.Costco.find((item) => item.name === "Eggs");
+  const eggsAfter = mayoGroups.Costco.find((item) => item.name === "Eggs");
+  assert.ok(eggsBefore && eggsAfter, "mayo eggs should land on the Costco list");
+  assert.strictEqual(eggsAfter.qty, eggsBefore.qty + 0.5, "2 tbsp mayo should add 0.5 egg, not the whole batch");
+  assert.ok(mayoDijon[0].qty > dijon[0].qty, "mayo Dijon should increase the merged Dijon quantity");
   assert.ok(
-    mayoGroups["Other/Pantry"].find((item) => item.name === "Apple cider vinegar"),
-    "apple cider vinegar should land on the pantry list"
+    mayoDijon[0].qty < dijon[0].qty + 1,
+    "2 tbsp mayo should add a serving of Dijon, not a full 3 tbsp batch"
   );
+  const vinegar = mayoGroups["Other/Pantry"].find((item) => item.name === "Apple cider vinegar");
+  assert.ok(vinegar, "apple cider vinegar should land on the pantry list");
+  assert.ok(vinegar.qty < 0.5, "vinegar should be scaled to the 2 tbsp serving");
+  const mayo = DATA.RECIPES.find((item) => item.id === "boiled-egg-dijon-mayo");
+  const mayoEgg = mayo.portions.snack.ingredients.find((item) => item.name === "Eggs");
+  const mayoMustard = mayo.portions.snack.ingredients.find((item) => item.name === "Dijon mustard");
+  assert.strictEqual(mayoEgg.qty, 0.5);
+  assert.strictEqual(mayoMustard.qty, 0.38);
   const kachava = groups["Other/Pantry"].find((item) => item.name === "Ka'Chava");
   assert.ok(kachava);
   assert.strictEqual(kachava.qty, 434);
