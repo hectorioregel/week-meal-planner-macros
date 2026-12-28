@@ -13,8 +13,130 @@ function test(name, fn) {
   }
 }
 
-test("library has 25 recipes", () => {
-  assert.strictEqual(DATA.RECIPES.length, 25);
+test("library has 26 recipes", () => {
+  assert.strictEqual(DATA.RECIPES.length, 26);
+});
+
+test("air-fried Korean chicken thighs is a dinner with 1-meal vs 2-meal portions", () => {
+  const recipe = DATA.RECIPES.find((item) => item.id === "air-fried-korean-chicken-thighs");
+  assert.ok(recipe, "recipe should exist");
+  assert.strictEqual(recipe.name, "Air-Fried Korean Chicken (Thighs)");
+  assert.strictEqual(recipe.category, "dinner");
+  assert.ok(recipe.slots.indexOf("dinner") !== -1);
+  assert.strictEqual(recipe.source, "https://www.instagram.com/reel/DhBMJKQvbTW/");
+  assert.ok(recipe.portions.twoMeal, "2-meal portion should exist");
+  assert.ok(recipe.portions.oneMeal, "1-meal portion should exist");
+  assert.deepStrictEqual(recipe.portions.twoMeal.macros, {
+    kcal: 370,
+    protein: 47,
+    carbs: 22,
+    fat: 10,
+  });
+  assert.deepStrictEqual(recipe.portions.oneMeal.macros, {
+    kcal: 745,
+    protein: 94,
+    carbs: 43,
+    fat: 19,
+  });
+  const twoMealNames = recipe.portions.twoMeal.ingredients.map((item) => item.name);
+  const oneMealNames = recipe.portions.oneMeal.ingredients.map((item) => item.name);
+  [
+    "Chicken thighs",
+    "Low-sodium soy sauce",
+    "Garlic",
+    "Fresh ginger",
+    "Cornstarch",
+    "Rice vinegar",
+    "Honey",
+  ].forEach((name) => {
+    assert.ok(twoMealNames.indexOf(name) !== -1, name + " should be on the 2-meal shopping list");
+    assert.ok(oneMealNames.indexOf(name) !== -1, name + " should be on the 1-meal shopping list");
+  });
+  const chickenTwo = recipe.portions.twoMeal.ingredients.find((item) => item.name === "Chicken thighs");
+  const chickenOne = recipe.portions.oneMeal.ingredients.find((item) => item.name === "Chicken thighs");
+  assert.strictEqual(chickenTwo.qty, 225);
+  assert.strictEqual(chickenOne.qty, 450);
+  assert.strictEqual(chickenTwo.store, "Costco");
+  assert.strictEqual(chickenOne.store, "Costco");
+  const soy = recipe.portions.oneMeal.ingredients.find((item) => item.name === "Low-sodium soy sauce");
+  const garlic = recipe.portions.oneMeal.ingredients.find((item) => item.name === "Garlic");
+  const ginger = recipe.portions.oneMeal.ingredients.find((item) => item.name === "Fresh ginger");
+  const honey = recipe.portions.oneMeal.ingredients.find((item) => item.name === "Honey");
+  assert.strictEqual(soy.store, "Other/Pantry");
+  assert.strictEqual(garlic.store, "Costco");
+  assert.strictEqual(ginger.store, "Trader Joe's");
+  assert.strictEqual(honey.store, "Other/Pantry");
+  const notes = [recipe.summary, recipe.callout].concat(recipe.batchPrep || []).join(" ");
+  assert.match(notes, /jasmine rice/i);
+  assert.match(notes, /not included in macros/i);
+  assert.match(notes, /low-sodium soy/i);
+  assert.match(notes, /3[–-]4 days/);
+  assert.ok(L.recipesForSlot("dinner").some((item) => item.id === "air-fried-korean-chicken-thighs"));
+
+  const twoMealDay = Object.assign(L.emptyDay(), {
+    mode: "twoMeal",
+    lunch: "mexican-egg-brunch",
+    dinner: "air-fried-korean-chicken-thighs",
+  });
+  const twoMealDinner = L.plannedMeals("tue", twoMealDay).find((meal) => meal.slot === "dinner");
+  assert.strictEqual(twoMealDinner.macros.kcal, 370);
+  assert.strictEqual(twoMealDinner.macros.protein, 47);
+
+  const oneMealDay = Object.assign(L.emptyDay(), {
+    mode: "oneMeal",
+    dinner: "air-fried-korean-chicken-thighs",
+  });
+  const oneMealDinner = L.plannedMeals("mon", oneMealDay).find((meal) => meal.slot === "dinner");
+  assert.strictEqual(oneMealDinner.macros.kcal, 745);
+  assert.strictEqual(oneMealDinner.macros.protein, 94);
+});
+
+function spoonTsp(item) {
+  if (!item) return 0;
+  if (item.unit === "tbsp") return item.qty * 3;
+  if (item.unit === "cup") return item.qty * 48;
+  return item.qty;
+}
+
+test("Korean chicken shopping merges soy, garlic, ginger, and honey", () => {
+  const state = L.defaultState();
+  const groups = L.buildShoppingList(state.week);
+  const weekWithChicken = L.clone(state.week);
+  weekWithChicken.fri.dinner = "air-fried-korean-chicken-thighs";
+  const chickenGroups = L.buildShoppingList(weekWithChicken);
+
+  const soyBefore = groups["Other/Pantry"].find((item) => item.name === "Low-sodium soy sauce");
+  const soyAfter = chickenGroups["Other/Pantry"].filter((item) => item.name === "Low-sodium soy sauce");
+  assert.ok(soyBefore, "default week should already buy low-sodium soy sauce");
+  assert.strictEqual(soyAfter.length, 1, "Korean chicken soy should merge with existing soy sauce");
+  assert.ok(spoonTsp(soyAfter[0]) > spoonTsp(soyBefore), "Korean chicken should increase merged soy quantity");
+
+  const garlicBefore = groups.Costco.find((item) => item.name === "Garlic");
+  const garlicAfter = chickenGroups.Costco.filter((item) => item.name === "Garlic");
+  assert.ok(garlicBefore, "default week should already buy garlic");
+  assert.strictEqual(garlicAfter.length, 1, "Korean chicken garlic should merge with existing garlic");
+  assert.ok(garlicAfter[0].qty > garlicBefore.qty, "Korean chicken should increase merged garlic quantity");
+
+  const gingerBefore = groups["Trader Joe's"].find((item) => item.name === "Fresh ginger");
+  const gingerAfter = chickenGroups["Trader Joe's"].filter((item) => item.name === "Fresh ginger");
+  assert.ok(gingerBefore, "default week should already buy fresh ginger");
+  assert.strictEqual(gingerAfter.length, 1, "Korean chicken ginger should merge with existing ginger");
+  assert.ok(
+    spoonTsp(gingerAfter[0]) > spoonTsp(gingerBefore),
+    "Korean chicken should increase merged ginger quantity"
+  );
+
+  const honeyBefore = groups["Other/Pantry"].find((item) => item.name === "Honey");
+  const honeyAfter = chickenGroups["Other/Pantry"].filter((item) => item.name === "Honey");
+  assert.ok(honeyBefore, "default week should already buy honey");
+  assert.strictEqual(honeyAfter.length, 1, "Korean chicken honey should merge with existing honey");
+  assert.ok(spoonTsp(honeyAfter[0]) > spoonTsp(honeyBefore), "Korean chicken should increase merged honey quantity");
+
+  const thighs = chickenGroups.Costco.find((item) => item.name === "Chicken thighs");
+  assert.ok(thighs, "chicken thighs should land on the Costco list");
+  assert.strictEqual(thighs.qty, 450, "Friday 1-meal dinner should shop the full-batch thigh portion");
+  assert.ok(chickenGroups["Other/Pantry"].find((item) => item.name === "Cornstarch"));
+  assert.ok(chickenGroups["Other/Pantry"].find((item) => item.name === "Rice vinegar"));
 });
 
 test("boiled-egg Dijon mayo is a snack condiment with a 2 tbsp serving", () => {
