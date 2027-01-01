@@ -101,7 +101,7 @@ async function run() {
 
   await test("service worker cache version is bumped", () => {
     const source = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-    assert.match(source, /const CACHE = "macro-planner-v3"/);
+    assert.match(source, /const CACHE = "macro-planner-v4"/);
   });
 
   await test("runtime cache stores same-origin GET responses that are ok", async () => {
